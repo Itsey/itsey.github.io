@@ -20,7 +20,7 @@ Commands can be passed positionally as the first argument, or explicitly with th
 --min-match (-m)            Provide a file or list of minmatches to identify files to update.
 --root                      The root folder to recursively search for files to update.
 --dry-run                   If specified then no updates are made, but output is written to the logs.
---output (-o)               Specifies output options to write the version number somewhere. Supports env, file, con, jcon, azdo, vsts, jcon and the con-nf suffix for Nuke Fusion output.
+--output (-o)               Specifies where output is written. Supports env, file, con, jcon, azdo, vsts, con-pf (Plisky Fusion markers) and con-nf (legacy Nuke Fusion markers).
 --no-override               Specifies that overrides should be ignored.
 --release (-r)              Specifies a release name to be used in the version number. This is primarily used for release versions and is not normally used for build versions.
 --digit-group (-g)          Selects a named digit group. With the set command, assigns the selected digit or digits to that group.
@@ -86,8 +86,8 @@ Output options are specified to determine where the output should be written.
 -o=<outputdestination>
 --output=<outputdestination>
 --output=<outputdestination>:<option>
---output=<outputdestination>-nf
---output=<outputdestination>:<option>-nf
+--output=con-pf
+--output=con-nf
 ```
 
 Output Destinations can be one of the following.
@@ -99,9 +99,9 @@ Output Destinations can be one of the following.
 * azdo - Writes an Azure Pipelines formatted string to the console.  Option can specify a variable name.
 * vsts - Alias of `azdo`.
 
-Add the `-nf` suffix to also emit the legacy Plisky.Nuke.Fusion compatibility markers to the console output for older scripts. Typical values are `con-nf` and `azdo-nf`.
+Use `con-pf` to emit the Plisky Fusion markers, or `con-nf` to emit the legacy Nuke Fusion markers for older integrations. Both include normal console output before the markers.
 
-The current package name is `Plisky.Fallout.Fusion`; the `-nf` output remains for compatibility with existing Nuke-based integrations.
+The `-nf` suffix remains supported for backwards compatibility. Use `-pf` for the current Plisky Fusion marker names.
 
 When the Azure Pipelines output is selected the string written is in the form
 
@@ -119,7 +119,18 @@ Command > versonify --command=passive --version-source=C:\temp\aversion.vstore -
 Output  > "##vso[task.setvariable variable=version;isOutput=true]1.2.3.4"
 ```
 
-When the `-nf` suffix is used Versonify also emits legacy Plisky.Nuke.Fusion compatibility markers such as `PNFV]`, `PNF2]`, `PNF3]`, `PNF4]`, `PNQF]` and `PNFN]` for older Nuke integrations.
+Fusion output adds these marker lines, each immediately followed by its value:
+
+| Value | Plisky Fusion (`-pf`) | Legacy Nuke Fusion (`-nf`) |
+| --- | --- | --- |
+| Full version (or selected passive value/release name) | `PFV]` | `PNFV]` |
+| Two-digit version | `PF2]` | `PNF2]` |
+| Three-digit version | `PF3]` | `PNF3]` |
+| Three-digit numeric version | `P3D]` | `PN3D]` |
+| Four-digit version | `PF4]` | `PNF4]` |
+| Queued full version | `PQF]` | `PNQF]` |
+| Four-digit numeric version | `P4D]` | `PN4D]` |
+| Release name | `PFN]` | `PNFN]` |
 
 #### Override
 
