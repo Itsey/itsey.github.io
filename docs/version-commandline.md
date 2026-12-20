@@ -23,10 +23,15 @@ Commands can be passed positionally as the first argument, or explicitly with th
 --output (-o)               Specifies where output is written. Supports env, file, con, jcon, azdo, vsts, con-pf (Plisky Fusion markers) and con-nf (legacy Nuke Fusion markers).
 --no-override               Specifies that overrides should be ignored.
 --release (-r)              Specifies a release name to be used in the version number. This is primarily used for release versions and is not normally used for build versions.
---digit-group (-g)          Selects a named digit group. With the set command, assigns the selected digit or digits to that group.
---pre-release (-p)          Shortcut for the pre-release digit group. Cannot be combined with --digit-group.
+--digit-group (-g)          Selects digits by group for display or increment; with set, assigns selected digits to a group.
+--pre-release (-p)          Shortcut for the pre-release group: filters passive output, scopes increments, or assigns digits with set. Cannot be combined with --digit-group.
 --debug                     Enables trace handling for debugging and additional logging.
 --trace                     Enables level of trace (set to Info, Verbose, Off).
+--flush                     Flushes trace listeners before exit; use when diagnosing truncated trace output.
+--get-md-help               Writes the embedded CLI documentation to docs.md in the current directory.
+--help (-h)                 Displays command-line help and exits.
+--version                   Displays the application version and exits.
+--no-error (-z)             Suppresses action failure exit codes; does not suppress argument parsing or validation errors.
 
 
 Full Example Commandline:
@@ -185,9 +190,9 @@ Optional:
 versonify --command=updatefiles --version-source=C:\temp\aversion.vstore --root=C:\Build\Code\MyApp --min-match=AutoVersion.txt
 ```
 
-Will optionally increment the version number specified by the source and then run through the directory specified by root and update any files that are matched by the minmatchers for the specified file types.  There are a default set of minmatches in effect but they can be overriden.
+The `--min-match` option is required. Versonify optionally increments the version number, then searches the directory specified by `--root` and updates files matched by the supplied min-matches.
 
-To override a minmatch specify it using the `--min-match` option. This is a series of one or more strings separated by `;`. If a single string is passed with no `;` and if this refers to a file that exists on disk then this file will be parsed for MinMatches instead. The file format is as follows.
+Supply one or more min-match strings separated by `;`. If a single string is passed without `;` and names an existing file, Versonify reads that file as the min-match list. Each line uses this format:
 
 It is generally more convenient to specify the file and store it in your source repository than to configure all of the minmatches on the command line using the ; syntax.
 
@@ -227,14 +232,18 @@ will not be updated.
 
 Sets the value of a version digit. This updates the version number in the source specified by the `--version-source` option.
 
-The `--digits` option specifies which digit values to set. This can be a single digit or multiple digits; for example, `--digits="0;2;3"` sets the value of digits 0, 2, and 3. The `*` wildcard sets the value of all digits. The new digit value is specified using the `--quick-value` option. This can only be a single digit.
+The `--digits` option specifies which digit values to set. This can be a single digit or multiple digits; for example, `--digits="0;2;3"` sets the value of digits 0, 2, and 3. The `*` wildcard sets the value of all digits. Use `--quick-value` to set digit values, `--release` to set the release name, or `--digit-group`/`--pre-release` with `--digits` to assign group membership without changing values. A complete version can also be supplied as `--quick-value` without `--digits`.
 
 ```plaintext
 --command=set
 
 Requires:
 --version-source (-v)
---digits (-d) and --quick-value (-q) , or --release (-r)
+one of:
+--digits (-d) with --quick-value (-q)
+--quick-value (-q) containing a complete version
+--release (-r)
+--digits (-d) with --digit-group (-g) or --pre-release (-p)
 
 Optional:
 --dry-run
@@ -362,9 +371,9 @@ The `--debug` option enables tracing for detailed error investigation. See [Sett
 
 #### Using --no-error (-z)
 
-The `--no-error` option ensures that non-zero exit codes are suppressed. This is used to prevent build failures on Versonify errors, but does not work for an incorrectly specified command line. Added in Austen 1.0.2, this makes it simpler to identify when files are not being updated as expected.
+The `--no-error` option suppresses non-zero exit codes from command execution, but does not suppress command-line parsing or argument-validation errors. It can be used to prevent build failures on Versonify action errors.
 
-#### Using --qqpnf
+#### Using --qqpnf / --qqpff
 
 This is not designed to be used by consumers of Versonify. It returns an exit code indicating the compatibility level of the Versonify command line so that scripts that call Versonify can identify which features it supports.
 The current return code is 201. Versions prior to Bronte 2.0.0 will not support this argument.
